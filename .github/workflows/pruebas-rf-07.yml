@@ -1,14 +1,29 @@
 # Flujo de CI para pruebas rf 07 yml; ejecuta sus verificaciones automáticas.
-name: "Pruebas automatizadas — RF-07 Renombrado y carpetas"
+name: "Pruebas automatizadas — RF-07 Renombrado y Estructuración de Carpetas"
 
 on:
   push:
-  pull_request:
     paths:
-      - "src/core/file_structurer.py"
-      - "tests/test_rf07_file_structurer.py"
+      - "src/**"
+      - "tests/rf-context.json"
       - "docs/pruebas/RF-07.md"
       - ".github/workflows/pruebas-rf-07.yml"
+      - "tests/test_rf07_*.py"
+      - "tests/rf*_test_support.py"
+      - "tests/run_single_test.py"
+      - "tests/test_runner_reporting.py"
+      - "requirements.txt"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/rf-context.json"
+      - "docs/pruebas/RF-07.md"
+      - ".github/workflows/pruebas-rf-07.yml"
+      - "tests/test_rf07_*.py"
+      - "tests/rf*_test_support.py"
+      - "tests/run_single_test.py"
+      - "tests/test_runner_reporting.py"
+      - "requirements.txt"
   workflow_dispatch:
 
 permissions:
@@ -16,8 +31,28 @@ permissions:
 
 jobs:
   pruebas-rf-07:
-    name: Verificación automatizada RF-07
+    name: RF-07 — ${{ matrix.categoria }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: unit
+            categoria: Unitaria
+            archivo: test_rf07_unit.py
+          - id: integration
+            categoria: Integración
+            archivo: test_rf07_integration.py
+          - id: functional
+            categoria: Funcional
+            archivo: test_rf07_functional.py
+          - id: performance
+            categoria: Rendimiento/estrés
+            archivo: test_rf07_performance.py
+          - id: acceptance
+            categoria: Aceptación
+            archivo: test_rf07_acceptance.py
     steps:
       - name: Obtener el código
         uses: actions/checkout@v4
@@ -25,11 +60,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Ejecutar pruebas RF-07
-        run: python -m unittest discover -s tests -p 'test_rf07*.py' -v
-      - name: Registrar resultado en el resumen
+      - name: Ejecutar una categoría con contexto y métricas
+        run: python tests/run_single_test.py '${{ matrix.archivo }}'
+      - name: Publicar resumen de esta categoría
         if: always()
+        shell: bash
         run: |
-          echo "### RF-07 — Renombrado y estructuración de carpetas" >> "$GITHUB_STEP_SUMMARY"
-          echo "Categorías: unitaria, integración, funcional, rendimiento/estrés y aceptación automatizada." >> "$GITHUB_STEP_SUMMARY"
-          echo "Resultado del trabajo: **${{ job.status }}**" >> "$GITHUB_STEP_SUMMARY"
+          report="test-results/rf07-${{ matrix.id }}.md"
+          if [ -f "$report" ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### RF-07 — ${{ matrix.categoria }}" >> "$GITHUB_STEP_SUMMARY"
+            echo "No se generó reporte. Revisa los pasos de preparación o la cancelación del trabajo." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Guardar métricas, JUnit y salida de esta categoría
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-rf07-${{ matrix.id }}-intento-${{ github.run_attempt }}
+          path: test-results/rf07-${{ matrix.id }}.*
+          retention-days: 14
+          if-no-files-found: warn

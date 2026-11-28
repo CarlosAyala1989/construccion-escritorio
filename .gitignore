@@ -25,6 +25,11 @@ docs/pruebas/*
 !tests/
 tests/*
 !tests/test_rf*.py
+!tests/rf*_test_support.py
+!tests/rf-context.json
+!tests/run_single_test.py
+!tests/test_runner_reporting.py
+/test-results/
 
 # Almacenamiento Dinámico y Bases de Datos Locales
 # Según la arquitectura, la carpeta data debe ser ignorada.

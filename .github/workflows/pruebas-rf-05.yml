@@ -1,0 +1,85 @@
+name: "Pruebas automatizadas — RF-05 Pausa por Atasco Mecánico"
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/rf-context.json"
+      - "docs/pruebas/RF-05.md"
+      - ".github/workflows/pruebas-rf-05.yml"
+      - "tests/test_rf05_*.py"
+      - "tests/rf*_test_support.py"
+      - "tests/run_single_test.py"
+      - "tests/test_runner_reporting.py"
+      - "requirements.txt"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/rf-context.json"
+      - "docs/pruebas/RF-05.md"
+      - ".github/workflows/pruebas-rf-05.yml"
+      - "tests/test_rf05_*.py"
+      - "tests/rf*_test_support.py"
+      - "tests/run_single_test.py"
+      - "tests/test_runner_reporting.py"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas-rf-05:
+    name: RF-05 — ${{ matrix.categoria }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: unit
+            categoria: Unitaria
+            archivo: test_rf05_unit.py
+          - id: integration
+            categoria: Integración
+            archivo: test_rf05_integration.py
+          - id: functional
+            categoria: Funcional
+            archivo: test_rf05_functional.py
+          - id: performance
+            categoria: Rendimiento/estrés
+            archivo: test_rf05_performance.py
+          - id: acceptance
+            categoria: Aceptación
+            archivo: test_rf05_acceptance.py
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Ejecutar una categoría con contexto y métricas
+        run: python tests/run_single_test.py '${{ matrix.archivo }}'
+      - name: Publicar resumen de esta categoría
+        if: always()
+        shell: bash
+        run: |
+          report="test-results/rf05-${{ matrix.id }}.md"
+          if [ -f "$report" ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### RF-05 — ${{ matrix.categoria }}" >> "$GITHUB_STEP_SUMMARY"
+            echo "No se generó reporte. Revisa los pasos de preparación o la cancelación del trabajo." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Guardar métricas, JUnit y salida de esta categoría
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-rf05-${{ matrix.id }}-intento-${{ github.run_attempt }}
+          path: test-results/rf05-${{ matrix.id }}.*
+          retention-days: 14
+          if-no-files-found: warn

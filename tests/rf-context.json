@@ -1,0 +1,1338 @@
+{
+  "schemaVersion": 1,
+  "application": "escritorio",
+  "tests": {
+    "test_rf03_unit.py": {
+      "id": "rf03-unit",
+      "requirementId": "RF-03",
+      "title": "Bloqueo de Interfaz Local",
+      "requirement": "El cliente de escritorio permanece bloqueado hasta que el operador seleccione un espacio de trabajo válido.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf03_unit.py",
+      "scenario": "Usuario `operador-1` sin sesión; `require_active_capture_context` debe devolver el error de sesión requerida.",
+      "preparation": "Se construye el contexto local y una fuente de permisos en memoria; no se abre la UI de escritorio.",
+      "checks": [
+        "bloquea la captura sin sesion"
+      ],
+      "importance": "Bloquear capturas fuera de una sesión válida.",
+      "scope": "Verifica que el operador no pueda capturar hasta tener sesión activa y un espacio de trabajo válido asignado.",
+      "workload": null
+    },
+    "test_rf03_integration.py": {
+      "id": "rf03-integration",
+      "requirementId": "RF-03",
+      "title": "Bloqueo de Interfaz Local",
+      "requirement": "El cliente de escritorio permanece bloqueado hasta que el operador seleccione un espacio de trabajo válido.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf03_integration.py",
+      "scenario": "Espacio asignado `espacio-1` (`Obras 2026`) y contexto con nombre desactualizado; consulta el doble de permisos y actualiza los metadatos.",
+      "preparation": "Se construye el contexto local y una fuente de permisos en memoria; no se abre la UI de escritorio.",
+      "checks": [
+        "valida y actualiza el espacio asignado"
+      ],
+      "importance": "Consultar permisos vigentes y renovar datos del espacio seleccionado.",
+      "scope": "Verifica que el operador no pueda capturar hasta tener sesión activa y un espacio de trabajo válido asignado.",
+      "workload": null
+    },
+    "test_rf03_functional.py": {
+      "id": "rf03-functional",
+      "requirementId": "RF-03",
+      "title": "Bloqueo de Interfaz Local",
+      "requirement": "El cliente de escritorio permanece bloqueado hasta que el operador seleccione un espacio de trabajo válido.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf03_functional.py",
+      "scenario": "Operador sin espacio: primero se bloquea; luego se asigna `espacio-1` y sesión `captura-1`, y la validación devuelve ambos.",
+      "preparation": "Se construye el contexto local y una fuente de permisos en memoria; no se abre la UI de escritorio.",
+      "checks": [
+        "habilita la captura con un espacio valido"
+      ],
+      "importance": "Exigir usuario, espacio autorizado y sesión antes de capturar.",
+      "scope": "Verifica que el operador no pueda capturar hasta tener sesión activa y un espacio de trabajo válido asignado.",
+      "workload": null
+    },
+    "test_rf03_performance.py": {
+      "id": "rf03-performance",
+      "requirementId": "RF-03",
+      "title": "Bloqueo de Interfaz Local",
+      "requirement": "El cliente de escritorio permanece bloqueado hasta que el operador seleccione un espacio de trabajo válido.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf03_performance.py",
+      "scenario": "1.000 validaciones de contexto con usuario, sesión y espacio sintéticos; cada ciclo reconsulta el doble de permisos y termina en menos de 5 segundos.",
+      "preparation": "Se construye el contexto local y una fuente de permisos en memoria; no se abre la UI de escritorio.",
+      "checks": [
+        "valida mil ciclos sin bloqueos"
+      ],
+      "importance": "Mantener la revalidación frecuente de permisos sin demoras fuertes.",
+      "scope": "Verifica que el operador no pueda capturar hasta tener sesión activa y un espacio de trabajo válido asignado.",
+      "workload": {
+        "amount": 1000,
+        "unit": "validaciones",
+        "assertionBudgetSeconds": 5,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf03_acceptance.py": {
+      "id": "rf03-acceptance",
+      "requirementId": "RF-03",
+      "title": "Bloqueo de Interfaz Local",
+      "requirement": "El cliente de escritorio permanece bloqueado hasta que el operador seleccione un espacio de trabajo válido.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf03_acceptance.py",
+      "scenario": "Sesión activa en `espacio-1`, seguido de cierre de sesión y revocación del permiso; el contexto se invalida y se bloquea otra captura.",
+      "preparation": "Se construye el contexto local y una fuente de permisos en memoria; no se abre la UI de escritorio.",
+      "checks": [
+        "revoca el espacio y vuelve a bloquear"
+      ],
+      "importance": "No conservar acceso local a un espacio cuyo permiso fue retirado.",
+      "scope": "Verifica que el operador no pueda capturar hasta tener sesión activa y un espacio de trabajo válido asignado.",
+      "workload": null
+    },
+    "test_rf04_unit.py": {
+      "id": "rf04-unit",
+      "requirementId": "RF-04",
+      "title": "Directorio Temporal Cifrado",
+      "requirement": "Crea un almacenamiento temporal local cifrado para los documentos que se encuentran en procesamiento.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf04_unit.py",
+      "scenario": "Bytes de folio y sesión desactivada; exige sesión criptográfica y no crea archivo.",
+      "preparation": "Se crean directorios temporales y una clave de prueba; se ejecuta AES-GCM y el sistema de archivos reales.",
+      "checks": [
+        "rechaza escritura sin sesion y no crea archivo"
+      ],
+      "importance": "No crear folios temporales sin una sesión criptográfica activa.",
+      "scope": "Cifrado AES-GCM y sistema de archivos reales; no certifica cifrado de disco ni eliminación forense. Las pruebas se limitan al almacenamiento temporal de captura.",
+      "workload": null
+    },
+    "test_rf04_integration.py": {
+      "id": "rf04-integration",
+      "requirementId": "RF-04",
+      "title": "Directorio Temporal Cifrado",
+      "requirement": "Crea un almacenamiento temporal local cifrado para los documentos que se encuentran en procesamiento.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf04_integration.py",
+      "scenario": "Importa un PDF real mediante ScannerManager; almacena cabecera DZSF y contenido cifrado dentro del directorio de sesión, recuperando los mismos bytes al descifrar.",
+      "preparation": "Se crean directorios temporales y una clave de prueba; se ejecuta AES-GCM y el sistema de archivos reales.",
+      "checks": [
+        "scanner importa solo bytes cifrados en directorio de sesion"
+      ],
+      "importance": "Verificar cifrado real y recuperación íntegra de la copia temporal.",
+      "scope": "Cifrado AES-GCM y sistema de archivos reales; no certifica cifrado de disco ni eliminación forense. Las pruebas se limitan al almacenamiento temporal de captura.",
+      "workload": null
+    },
+    "test_rf04_functional.py": {
+      "id": "rf04-functional",
+      "requirementId": "RF-04",
+      "title": "Directorio Temporal Cifrado",
+      "requirement": "Crea un almacenamiento temporal local cifrado para los documentos que se encuentran en procesamiento.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf04_functional.py",
+      "scenario": "Escribe un folio, desactiva sesión y vacía claves en memoria; reconstruye la clave y recupera el contenido tras un reinicio simulado sin guardar una clave de sesión en disco.",
+      "preparation": "Se crean directorios temporales y una clave de prueba; se ejecuta AES-GCM y el sistema de archivos reales.",
+      "checks": [
+        "recupera folio tras reinicio sin guardar clave de sesion"
+      ],
+      "importance": "Recuperar folios tras reconstruir el estado de sesión en memoria.",
+      "scope": "Cifrado AES-GCM y sistema de archivos reales; no certifica cifrado de disco ni eliminación forense. Las pruebas se limitan al almacenamiento temporal de captura.",
+      "workload": null
+    },
+    "test_rf04_performance.py": {
+      "id": "rf04-performance",
+      "requirementId": "RF-04",
+      "title": "Directorio Temporal Cifrado",
+      "requirement": "Crea un almacenamiento temporal local cifrado para los documentos que se encuentran en procesamiento.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf04_performance.py",
+      "scenario": "Cien folios sintéticos de unos 8–9 KiB; cifra y autentica cada contenido en menos de 10 segundos.",
+      "preparation": "Se crean directorios temporales y una clave de prueba; se ejecuta AES-GCM y el sistema de archivos reales.",
+      "checks": [
+        "cifra y autentica cien folios sinteticos"
+      ],
+      "importance": "Comprobar integridad y velocidad de cifrado en un lote sintético.",
+      "scope": "Cifrado AES-GCM y sistema de archivos reales; no certifica cifrado de disco ni eliminación forense. Las pruebas se limitan al almacenamiento temporal de captura.",
+      "workload": {
+        "amount": 100,
+        "unit": "folios",
+        "assertionBudgetSeconds": 10,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf04_acceptance.py": {
+      "id": "rf04-acceptance",
+      "requirementId": "RF-04",
+      "title": "Directorio Temporal Cifrado",
+      "requirement": "Crea un almacenamiento temporal local cifrado para los documentos que se encuentran en procesamiento.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf04_acceptance.py",
+      "scenario": "Altera el último byte de un folio y rechaza su autenticación; dos sesiones con el mismo contenido producen sobres distintos que se pueden recuperar.",
+      "preparation": "Se crean directorios temporales y una clave de prueba; se ejecuta AES-GCM y el sistema de archivos reales.",
+      "checks": [
+        "rechaza folio manipulado sin devolver contenido",
+        "sesiones distintas producen cifrados distintos"
+      ],
+      "importance": "Rechazar contenido manipulado y separar los sobres de sesiones distintas.",
+      "scope": "Cifrado AES-GCM y sistema de archivos reales; no certifica cifrado de disco ni eliminación forense. Las pruebas se limitan al almacenamiento temporal de captura.",
+      "workload": null
+    },
+    "test_rf05_unit.py": {
+      "id": "rf05-unit",
+      "requirementId": "RF-05",
+      "title": "Pausa por Atasco Mecánico",
+      "requirement": "Ante un atasco o fallo del escáner, el proceso se pausa sin perder los documentos o folios ya procesados.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf05_unit.py",
+      "scenario": "Cola con folio-1.pdf y causa Atasco del alimentador; informa pausa y conserva la cola.",
+      "preparation": "Se prepara una sesión de captura con archivos temporales; se controla la respuesta del hardware, no se usa un escáner físico.",
+      "checks": [
+        "pausa informa causa y conserva cola"
+      ],
+      "importance": "Pausar sin descartar trabajo pendiente.",
+      "scope": "Se simulan SANE y sus errores; se usan archivos cifrados reales. No se conecta un escáner físico ni se certifican controladores Windows.",
+      "workload": null
+    },
+    "test_rf05_integration.py": {
+      "id": "rf05-integration",
+      "requirementId": "RF-05",
+      "title": "Pausa por Atasco Mecánico",
+      "requirement": "Ante un atasco o fallo del escáner, el proceso se pausa sin perder los documentos o folios ya procesados.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf05_integration.py",
+      "scenario": "SANE devuelve paper jam en ambos intentos; activa pausa y preserva íntegro un folio cifrado previamente importado.",
+      "preparation": "Se prepara una sesión de captura con archivos temporales; se controla la respuesta del hardware, no se usa un escáner físico.",
+      "checks": [
+        "fallo fisico pausa y no borra folios cifrados"
+      ],
+      "importance": "Preservar los folios anteriores cuando falla el escáner.",
+      "scope": "Se simulan SANE y sus errores; se usan archivos cifrados reales. No se conecta un escáner físico ni se certifican controladores Windows.",
+      "workload": null
+    },
+    "test_rf05_functional.py": {
+      "id": "rf05-functional",
+      "requirementId": "RF-05",
+      "title": "Pausa por Atasco Mecánico",
+      "requirement": "Ante un atasco o fallo del escáner, el proceso se pausa sin perder los documentos o folios ya procesados.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf05_functional.py",
+      "scenario": "Detecta folio.pdf en la carpeta vigilada durante pausa; al reanudar lo cifra, retira el origen y deja cola vacía.",
+      "preparation": "Se prepara una sesión de captura con archivos temporales; se controla la respuesta del hardware, no se usa un escáner físico.",
+      "checks": [
+        "detecta durante atasco y recupera cola al reanudar"
+      ],
+      "importance": "Recuperar y cifrar los archivos detectados durante una pausa.",
+      "scope": "Se simulan SANE y sus errores; se usan archivos cifrados reales. No se conecta un escáner físico ni se certifican controladores Windows.",
+      "workload": null
+    },
+    "test_rf05_performance.py": {
+      "id": "rf05-performance",
+      "requirementId": "RF-05",
+      "title": "Pausa por Atasco Mecánico",
+      "requirement": "Ante un atasco o fallo del escáner, el proceso se pausa sin perder los documentos o folios ya procesados.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf05_performance.py",
+      "scenario": "Cien folios detectados durante pausa; recupera y autentica todos sus contenidos en menos de 10 segundos.",
+      "preparation": "Se prepara una sesión de captura con archivos temporales; se controla la respuesta del hardware, no se usa un escáner físico.",
+      "checks": [
+        "recupera cien folios pausados sin perdidas"
+      ],
+      "importance": "Detectar pérdidas o lentitud al recuperar un lote de captura.",
+      "scope": "Se simulan SANE y sus errores; se usan archivos cifrados reales. No se conecta un escáner físico ni se certifican controladores Windows.",
+      "workload": {
+        "amount": 100,
+        "unit": "folios recuperados",
+        "assertionBudgetSeconds": 10,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf05_acceptance.py": {
+      "id": "rf05-acceptance",
+      "requirementId": "RF-05",
+      "title": "Pausa por Atasco Mecánico",
+      "requirement": "Ante un atasco o fallo del escáner, el proceso se pausa sin perder los documentos o folios ya procesados.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf05_acceptance.py",
+      "scenario": "Falla de nuevo al reanudar tres fuentes; conserva las tres, mantiene pausa y recupera el lote completo cuando desaparece el fallo.",
+      "preparation": "Se prepara una sesión de captura con archivos temporales; se controla la respuesta del hardware, no se usa un escáner físico.",
+      "checks": [
+        "segundo fallo conserva archivo actual y resto del lote"
+      ],
+      "importance": "Mantener los archivos aun si la primera reanudación también falla.",
+      "scope": "Se simulan SANE y sus errores; se usan archivos cifrados reales. No se conecta un escáner físico ni se certifican controladores Windows.",
+      "workload": null
+    },
+    "test_rf06_unit.py": {
+      "id": "rf06-unit",
+      "requirementId": "RF-06",
+      "title": "Procesamiento OCR y Extracción",
+      "requirement": "El motor OCR analiza los documentos digitalizados y extrae automáticamente los metadatos definidos.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf06_unit.py",
+      "scenario": "Texto Folio: A-12 y Area: Obras; extrae campos requeridos, omite Fecha opcional y rechaza texto sin Area requerida.",
+      "preparation": "Se prepara texto sintético y PDFs reales; se controla la salida del OCR externo, no se mide su precisión visual.",
+      "checks": [
+        "extrae requeridos y omite opcionales ausentes"
+      ],
+      "importance": "No continuar con metadatos obligatorios incompletos.",
+      "scope": "Se ejecutan extracción de metadatos, lectura PDF y pipeline real. La salida del OCR externo se controla; no se mide la precisión de Tesseract sobre documentos reales.",
+      "workload": null
+    },
+    "test_rf06_integration.py": {
+      "id": "rf06-integration",
+      "requirementId": "RF-06",
+      "title": "Procesamiento OCR y Extracción",
+      "requirement": "El motor OCR analiza los documentos digitalizados y extrae automáticamente los metadatos definidos.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf06_integration.py",
+      "scenario": "PDF sin texto incrustado y OCR externo controlado Folio: 0042; integra lectura PDF, OCR suplementario, last_text y extracción.",
+      "preparation": "Se prepara texto sintético y PDFs reales; se controla la salida del OCR externo, no se mide su precisión visual.",
+      "checks": [
+        "pdf escaneado entrega ocr a extractor de metadatos"
+      ],
+      "importance": "Conectar la lectura PDF y la salida OCR con la extracción de campos.",
+      "scope": "Se ejecutan extracción de metadatos, lectura PDF y pipeline real. La salida del OCR externo se controla; no se mide la precisión de Tesseract sobre documentos reales.",
+      "workload": null
+    },
+    "test_rf06_functional.py": {
+      "id": "rf06-functional",
+      "requirementId": "RF-06",
+      "title": "Procesamiento OCR y Extracción",
+      "requirement": "El motor OCR analiza los documentos digitalizados y extrae automáticamente los metadatos definidos.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf06_functional.py",
+      "scenario": "Texto Anio: 2026 y Folio: 0042; el pipeline genera un PDF protegido en 2026/2026_0042.pdf.",
+      "preparation": "Se prepara texto sintético y PDFs reales; se controla la salida del OCR externo, no se mide su precisión visual.",
+      "checks": [
+        "metadatos ocr determinan ruta del pdf protegido"
+      ],
+      "importance": "Convertir los metadatos extraídos en una salida protegida bien organizada.",
+      "scope": "Se ejecutan extracción de metadatos, lectura PDF y pipeline real. La salida del OCR externo se controla; no se mide la precisión de Tesseract sobre documentos reales.",
+      "workload": null
+    },
+    "test_rf06_performance.py": {
+      "id": "rf06-performance",
+      "requirementId": "RF-06",
+      "title": "Procesamiento OCR y Extracción",
+      "requirement": "El motor OCR analiza los documentos digitalizados y extrae automáticamente los metadatos definidos.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf06_performance.py",
+      "scenario": "Mil textos Folio: NNNN; extrae los mil identificadores completos en menos de 5 segundos. Mide el extractor, no el motor OCR externo.",
+      "preparation": "Se prepara texto sintético y PDFs reales; se controla la salida del OCR externo, no se mide su precisión visual.",
+      "checks": [
+        "extrae mil grupos de metadatos sin truncar folios"
+      ],
+      "importance": "Detectar regresiones del extractor de campos con muchas entradas.",
+      "scope": "Se ejecutan extracción de metadatos, lectura PDF y pipeline real. La salida del OCR externo se controla; no se mide la precisión de Tesseract sobre documentos reales.",
+      "workload": {
+        "amount": 1000,
+        "unit": "textos",
+        "assertionBudgetSeconds": 5,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf06_acceptance.py": {
+      "id": "rf06-acceptance",
+      "requirementId": "RF-06",
+      "title": "Procesamiento OCR y Extracción",
+      "requirement": "El motor OCR analiza los documentos digitalizados y extrae automáticamente los metadatos definidos.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf06_acceptance.py",
+      "scenario": "Texto sin Folio requerido; solicita revisión, no produce PDF de salida y mantiene intacto el original.",
+      "preparation": "Se prepara texto sintético y PDFs reales; se controla la salida del OCR externo, no se mide su precisión visual.",
+      "checks": [
+        "lectura incompleta solicita revision y conserva original"
+      ],
+      "importance": "Conservar el original y pedir revisión si falta información requerida.",
+      "scope": "Se ejecutan extracción de metadatos, lectura PDF y pipeline real. La salida del OCR externo se controla; no se mide la precisión de Tesseract sobre documentos reales.",
+      "workload": null
+    },
+    "test_rf07_unit.py": {
+      "id": "rf07-unit",
+      "requirementId": "RF-07",
+      "title": "Renombrado y Estructuración de Carpetas",
+      "requirement": "Los documentos se renombran automáticamente y se organizan en carpetas según los metadatos obtenidos.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf07_unit.py",
+      "scenario": "Segmentos `../Plan:<2026>` y `... `; comprueba limpieza de caracteres y rechazo de un valor vacío tras limpiar.",
+      "preparation": "Se proporcionan metadatos y un directorio temporal real; no se requiere red ni base compartida.",
+      "checks": [
+        "limpia caracteres invalidos y valores vacios"
+      ],
+      "importance": "Producir segmentos de ruta utilizables y rechazar nombres vacíos.",
+      "scope": "Verifica que el nombre y la jerarquía de destino se construyan usando metadatos, sin escapar de la carpeta base.",
+      "workload": null
+    },
+    "test_rf07_integration.py": {
+      "id": "rf07-integration",
+      "requirementId": "RF-07",
+      "title": "Renombrado y Estructuración de Carpetas",
+      "requirement": "Los documentos se renombran automáticamente y se organizan en carpetas según los metadatos obtenidos.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf07_integration.py",
+      "scenario": "Metadatos `anio=2026`, `tipo=Contrato`, `folio=001`; crea carpetas bajo un directorio temporal y devuelve la ruta `2026/Contrato/2026_Contrato_001.pdf` sin crear el PDF.",
+      "preparation": "Se proporcionan metadatos y un directorio temporal real; no se requiere red ni base compartida.",
+      "checks": [
+        "crea la jerarquia y no escribe el pdf"
+      ],
+      "importance": "Construir las carpetas y la ruta antes de escribir el documento.",
+      "scope": "Verifica que el nombre y la jerarquía de destino se construyan usando metadatos, sin escapar de la carpeta base.",
+      "workload": null
+    },
+    "test_rf07_functional.py": {
+      "id": "rf07-functional",
+      "requirementId": "RF-07",
+      "title": "Renombrado y Estructuración de Carpetas",
+      "requirement": "Los documentos se renombran automáticamente y se organizan en carpetas según los metadatos obtenidos.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf07_functional.py",
+      "scenario": "Metadatos `entidad=Gobernanza`, `area=Obras`, `folio=A-12` y separador `-`; comprueba el nombre y la jerarquía esperados.",
+      "preparation": "Se proporcionan metadatos y un directorio temporal real; no se requiere red ni base compartida.",
+      "checks": [
+        "construye nombre y carpetas desde metadatos"
+      ],
+      "importance": "Respetar el orden de campos y el separador de nomenclatura.",
+      "scope": "Verifica que el nombre y la jerarquía de destino se construyan usando metadatos, sin escapar de la carpeta base.",
+      "workload": null
+    },
+    "test_rf07_performance.py": {
+      "id": "rf07-performance",
+      "requirementId": "RF-07",
+      "title": "Renombrado y Estructuración de Carpetas",
+      "requirement": "Los documentos se renombran automáticamente y se organizan en carpetas según los metadatos obtenidos.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf07_performance.py",
+      "scenario": "250 combinaciones sintéticas de lote, expediente y documento en una carpeta temporal; las 250 rutas deben ser únicas y generarse en menos de 10 segundos.",
+      "preparation": "Se proporcionan metadatos y un directorio temporal real; no se requiere red ni base compartida.",
+      "checks": [
+        "estructura doscientos cincuenta folios"
+      ],
+      "importance": "Comprobar unicidad y velocidad al estructurar un lote.",
+      "scope": "Verifica que el nombre y la jerarquía de destino se construyan usando metadatos, sin escapar de la carpeta base.",
+      "workload": {
+        "amount": 250,
+        "unit": "rutas",
+        "assertionBudgetSeconds": 10,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf07_acceptance.py": {
+      "id": "rf07-acceptance",
+      "requirementId": "RF-07",
+      "title": "Renombrado y Estructuración de Carpetas",
+      "requirement": "Los documentos se renombran automáticamente y se organizan en carpetas según los metadatos obtenidos.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf07_acceptance.py",
+      "scenario": "Metadato `area=../externo`, `folio=0001`; sanitiza el segmento y verifica que el destino siga dentro de la carpeta temporal base.",
+      "preparation": "Se proporcionan metadatos y un directorio temporal real; no se requiere red ni base compartida.",
+      "checks": [
+        "impide que metadatos salgan de la carpeta base"
+      ],
+      "importance": "Impedir que metadatos con traversal salgan del directorio autorizado.",
+      "scope": "Verifica que el nombre y la jerarquía de destino se construyan usando metadatos, sin escapar de la carpeta base.",
+      "workload": null
+    },
+    "test_rf08_unit.py": {
+      "id": "rf08-unit",
+      "requirementId": "RF-08",
+      "title": "Derivación a Bandeja de Pendientes",
+      "requirement": "Los documentos con problemas de lectura, extracción o validación son enviados a una bandeja para revisión manual.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf08_unit.py",
+      "scenario": "Ruta de origen `no-existe.pdf`; devuelve `None`, registra el error y prepara la carpeta de pendientes.",
+      "preparation": "Se preparan archivos de contenido sintético y una bandeja temporal real; estos casos prueban el traslado, no la lectura OCR.",
+      "checks": [
+        "registra y devuelve fallo si no existe el origen"
+      ],
+      "importance": "Manejar un origen ausente con un error controlado.",
+      "scope": "Verifica que documentos que no se pueden procesar pasen a una bandeja de revisión, preservando su contenido y evitando sobrescrituras.",
+      "workload": null
+    },
+    "test_rf08_integration.py": {
+      "id": "rf08-integration",
+      "requirementId": "RF-08",
+      "title": "Derivación a Bandeja de Pendientes",
+      "requirement": "Los documentos con problemas de lectura, extracción o validación son enviados a una bandeja para revisión manual.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf08_integration.py",
+      "scenario": "Archivo `folio.pdf` con bytes `contenido protegido`; mueve el archivo a pendientes, elimina el origen y mantiene los mismos bytes.",
+      "preparation": "Se preparan archivos de contenido sintético y una bandeja temporal real; estos casos prueban el traslado, no la lectura OCR.",
+      "checks": [
+        "mueve el archivo y conserva su contenido"
+      ],
+      "importance": "Mover el pendiente conservando sus bytes.",
+      "scope": "Verifica que documentos que no se pueden procesar pasen a una bandeja de revisión, preservando su contenido y evitando sobrescrituras.",
+      "workload": null
+    },
+    "test_rf08_functional.py": {
+      "id": "rf08-functional",
+      "requirementId": "RF-08",
+      "title": "Derivación a Bandeja de Pendientes",
+      "requirement": "Los documentos con problemas de lectura, extracción o validación son enviados a una bandeja para revisión manual.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf08_functional.py",
+      "scenario": "Archivo `lectura-incompleta.pdf` con contenido sintético; crea la ruta anidada de pendientes, devuelve su ruta y ya no deja el original.",
+      "preparation": "Se preparan archivos de contenido sintético y una bandeja temporal real; estos casos prueban el traslado, no la lectura OCR.",
+      "checks": [
+        "crea la bandeja y devuelve la ruta resultante"
+      ],
+      "importance": "Preparar automáticamente la bandeja de revisión.",
+      "scope": "Verifica que documentos que no se pueden procesar pasen a una bandeja de revisión, preservando su contenido y evitando sobrescrituras.",
+      "workload": null
+    },
+    "test_rf08_performance.py": {
+      "id": "rf08-performance",
+      "requirementId": "RF-08",
+      "title": "Derivación a Bandeja de Pendientes",
+      "requirement": "Los documentos con problemas de lectura, extracción o validación son enviados a una bandeja para revisión manual.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf08_performance.py",
+      "scenario": "120 archivos fuente llamados `folio.pdf`, cada uno en un directorio distinto y con contenido identificador; comprueba 120 destinos únicos existentes en menos de 10 segundos.",
+      "preparation": "Se preparan archivos de contenido sintético y una bandeja temporal real; estos casos prueban el traslado, no la lectura OCR.",
+      "checks": [
+        "deriva ciento veinte colisiones sin perder archivos"
+      ],
+      "importance": "No sobrescribir pendientes con el mismo nombre dentro de un lote.",
+      "scope": "Verifica que documentos que no se pueden procesar pasen a una bandeja de revisión, preservando su contenido y evitando sobrescrituras.",
+      "workload": {
+        "amount": 120,
+        "unit": "archivos",
+        "assertionBudgetSeconds": 10,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf08_acceptance.py": {
+      "id": "rf08-acceptance",
+      "requirementId": "RF-08",
+      "title": "Derivación a Bandeja de Pendientes",
+      "requirement": "Los documentos con problemas de lectura, extracción o validación son enviados a una bandeja para revisión manual.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf08_acceptance.py",
+      "scenario": "Ya existe `folio.pdf` con `version anterior`; deriva un nuevo `folio.pdf` con `nueva version`; comprueba que el previo no cambia y el nuevo se guarda como `_v2`.",
+      "preparation": "Se preparan archivos de contenido sintético y una bandeja temporal real; estos casos prueban el traslado, no la lectura OCR.",
+      "checks": [
+        "conserva el archivo existente y deriva a v2"
+      ],
+      "importance": "Conservar el documento anterior y crear una versión para el nuevo.",
+      "scope": "Verifica que documentos que no se pueden procesar pasen a una bandeja de revisión, preservando su contenido y evitando sobrescrituras.",
+      "workload": null
+    },
+    "test_rf09_unit.py": {
+      "id": "rf09-unit",
+      "requirementId": "RF-09",
+      "title": "Aplicación de Contraseña Predeterminada",
+      "requirement": "Todo documento que no active una política más restrictiva recibe automáticamente la contraseña base correspondiente al espacio de trabajo.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf09_unit.py",
+      "scenario": "Espacio con clave base sin reglas; resuelve DEFAULT sin policy_id. Un espacio sin clave devuelve NONE.",
+      "preparation": "Se preparan PDFs reales y una contraseña sintética; en el pipeline se controla el reconocimiento externo.",
+      "checks": [
+        "sin reglas aplica base y rechaza ausencia de clave"
+      ],
+      "importance": "Elegir la protección base cuando no corresponde una regla superior.",
+      "scope": "Se verifica protección de PDFs reales mediante PyPDF2; no se afirma que esta implementación use AES-256 para el PDF. El OCR externo se simula en los escenarios de pipeline.",
+      "workload": null
+    },
+    "test_rf09_integration.py": {
+      "id": "rf09-integration",
+      "requirementId": "RF-09",
+      "title": "Aplicación de Contraseña Predeterminada",
+      "requirement": "Todo documento que no active una política más restrictiva recibe automáticamente la contraseña base correspondiente al espacio de trabajo.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf09_integration.py",
+      "scenario": "PDF real y espacio con clave base; genera PDF protegido, rechaza contraseña errónea y recupera una página con la base.",
+      "preparation": "Se preparan PDFs reales y una contraseña sintética; en el pipeline se controla el reconocimiento externo.",
+      "checks": [
+        "protege pdf real con clave del espacio"
+      ],
+      "importance": "Verificar que la contraseña proteja realmente un PDF.",
+      "scope": "Se verifica protección de PDFs reales mediante PyPDF2; no se afirma que esta implementación use AES-256 para el PDF. El OCR externo se simula en los escenarios de pipeline.",
+      "workload": null
+    },
+    "test_rf09_functional.py": {
+      "id": "rf09-functional",
+      "requirementId": "RF-09",
+      "title": "Aplicación de Contraseña Predeterminada",
+      "requirement": "Todo documento que no active una política más restrictiva recibe automáticamente la contraseña base correspondiente al espacio de trabajo.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf09_functional.py",
+      "scenario": "Pipeline sin políticas coincidentes; produce salida DEFAULT que abre con la contraseña del espacio.",
+      "preparation": "Se preparan PDFs reales y una contraseña sintética; en el pipeline se controla el reconocimiento externo.",
+      "checks": [
+        "pipeline sin politicas genera pdf con clave base"
+      ],
+      "importance": "Integrar la contraseña del espacio en el flujo documental.",
+      "scope": "Se verifica protección de PDFs reales mediante PyPDF2; no se afirma que esta implementación use AES-256 para el PDF. El OCR externo se simula en los escenarios de pipeline.",
+      "workload": null
+    },
+    "test_rf09_performance.py": {
+      "id": "rf09-performance",
+      "requirementId": "RF-09",
+      "title": "Aplicación de Contraseña Predeterminada",
+      "requirement": "Todo documento que no active una política más restrictiva recibe automáticamente la contraseña base correspondiente al espacio de trabajo.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf09_performance.py",
+      "scenario": "Veinticinco PDFs reales; cifra y comprueba contraseña y página de cada salida en menos de 15 segundos.",
+      "preparation": "Se preparan PDFs reales y una contraseña sintética; en el pipeline se controla el reconocimiento externo.",
+      "checks": [
+        "cifra veinticinco pdfs con clave base"
+      ],
+      "importance": "Detectar fallos o demoras en cifrados repetidos.",
+      "scope": "Se verifica protección de PDFs reales mediante PyPDF2; no se afirma que esta implementación use AES-256 para el PDF. El OCR externo se simula en los escenarios de pipeline.",
+      "workload": {
+        "amount": 25,
+        "unit": "PDFs",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf09_acceptance.py": {
+      "id": "rf09-acceptance",
+      "requirementId": "RF-09",
+      "title": "Aplicación de Contraseña Predeterminada",
+      "requirement": "Todo documento que no active una política más restrictiva recibe automáticamente la contraseña base correspondiente al espacio de trabajo.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf09_acceptance.py",
+      "scenario": "Espacio sin contraseña disponible; falla, solicita revisión y no genera una salida para envío.",
+      "preparation": "Se preparan PDFs reales y una contraseña sintética; en el pipeline se controla el reconocimiento externo.",
+      "checks": [
+        "sin clave no produce documento para envio"
+      ],
+      "importance": "No generar una salida sin contraseña de protección disponible.",
+      "scope": "Se verifica protección de PDFs reales mediante PyPDF2; no se afirma que esta implementación use AES-256 para el PDF. El OCR externo se simula en los escenarios de pipeline.",
+      "workload": null
+    },
+    "test_rf10_unit.py": {
+      "id": "rf10-unit",
+      "requirementId": "RF-10",
+      "title": "Resolución Jerárquica de Reglas",
+      "requirement": "Cuando existen reglas en conflicto, las reglas detectadas mediante Visión Artificial tienen prioridad sobre las obtenidas mediante OCR.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf10_unit.py",
+      "scenario": "Regla SEMANTIC con prioridad 999 frente a VISUAL con prioridad 1; selecciona contraseña y policy_id visuales.",
+      "preparation": "Se preparan reglas visuales y semánticas; la integración usa una plantilla sintética real de OpenCV.",
+      "checks": [
+        "visual supera semantica aunque tenga menor prioridad numerica"
+      ],
+      "importance": "Respetar VISUAL por encima de SEMANTIC aunque el número de prioridad sea menor.",
+      "scope": "OpenCV detecta una plantilla sintética real; en el escenario de pipeline la detección visual externa se controla. No se mide precisión de visión en documentos de producción.",
+      "workload": null
+    },
+    "test_rf10_integration.py": {
+      "id": "rf10-integration",
+      "requirementId": "RF-10",
+      "title": "Resolución Jerárquica de Reglas",
+      "requirement": "Cuando existen reglas en conflicto, las reglas detectadas mediante Visión Artificial tienen prioridad sobre las obtenidas mediante OCR.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf10_integration.py",
+      "scenario": "Imagen sintética con plantilla exacta OpenCV y texto RESERVADO; ambos detectores encuentran su regla y el resolvedor elige VISUAL.",
+      "preparation": "Se preparan reglas visuales y semánticas; la integración usa una plantilla sintética real de OpenCV.",
+      "checks": [
+        "deteccion opencv y ocr resuelve a visual"
+      ],
+      "importance": "Unir la detección visual real sintética y la regla textual con el resolvedor.",
+      "scope": "OpenCV detecta una plantilla sintética real; en el escenario de pipeline la detección visual externa se controla. No se mide precisión de visión en documentos de producción.",
+      "workload": null
+    },
+    "test_rf10_functional.py": {
+      "id": "rf10-functional",
+      "requirementId": "RF-10",
+      "title": "Resolución Jerárquica de Reglas",
+      "requirement": "Cuando existen reglas en conflicto, las reglas detectadas mediante Visión Artificial tienen prioridad sobre las obtenidas mediante OCR.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf10_functional.py",
+      "scenario": "Pipeline con conflicto OCR/visión; PDF final rechaza la clave semántica y abre con la visual.",
+      "preparation": "Se preparan reglas visuales y semánticas; la integración usa una plantilla sintética real de OpenCV.",
+      "checks": [
+        "conflicto cifra solo con regla visual"
+      ],
+      "importance": "Aplicar al PDF final la contraseña de la regla que ganó el conflicto.",
+      "scope": "OpenCV detecta una plantilla sintética real; en el escenario de pipeline la detección visual externa se controla. No se mide precisión de visión en documentos de producción.",
+      "workload": null
+    },
+    "test_rf10_performance.py": {
+      "id": "rf10-performance",
+      "requirementId": "RF-10",
+      "title": "Resolución Jerárquica de Reglas",
+      "requirement": "Cuando existen reglas en conflicto, las reglas detectadas mediante Visión Artificial tienen prioridad sobre las obtenidas mediante OCR.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf10_performance.py",
+      "scenario": "Diez mil conflictos sintéticos; todas las resoluciones eligen la política visual en menos de 5 segundos.",
+      "preparation": "Se preparan reglas visuales y semánticas; la integración usa una plantilla sintética real de OpenCV.",
+      "checks": [
+        "resuelve diez mil conflictos con prioridad visual"
+      ],
+      "importance": "Detectar inconsistencias o lentitud en resoluciones repetidas.",
+      "scope": "OpenCV detecta una plantilla sintética real; en el escenario de pipeline la detección visual externa se controla. No se mide precisión de visión en documentos de producción.",
+      "workload": {
+        "amount": 10000,
+        "unit": "conflictos",
+        "assertionBudgetSeconds": 5,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf10_acceptance.py": {
+      "id": "rf10-acceptance",
+      "requirementId": "RF-10",
+      "title": "Resolución Jerárquica de Reglas",
+      "requirement": "Cuando existen reglas en conflicto, las reglas detectadas mediante Visión Artificial tienen prioridad sobre las obtenidas mediante OCR.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf10_acceptance.py",
+      "scenario": "Regla visual sin contraseña; usa SEMANTIC. Sin reglas usa DEFAULT del espacio.",
+      "preparation": "Se preparan reglas visuales y semánticas; la integración usa una plantilla sintética real de OpenCV.",
+      "checks": [
+        "fallback visual sin clave y ausencia de reglas"
+      ],
+      "importance": "Resolver correctamente la ausencia de una clave visual utilizable.",
+      "scope": "OpenCV detecta una plantilla sintética real; en el escenario de pipeline la detección visual externa se controla. No se mide precisión de visión en documentos de producción.",
+      "workload": null
+    },
+    "test_rf11_unit.py": {
+      "id": "rf11-unit",
+      "requirementId": "RF-11",
+      "title": "Re-evaluación Obligatoria (Correcciones)",
+      "requirement": "Todo documento corregido desde la Bandeja de Pendientes debe pasar nuevamente por el motor de IA y seguridad antes de poder ser enviado.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf11_unit.py",
+      "scenario": "Nombres vacíos, traversal, carpetas y caracteres reservados; los rechaza y normaliza acta a acta.pdf.",
+      "preparation": "Se prepara un pendiente AES-GCM y SQLite reales; se controla OCR, visión, permisos remotos y notificaciones Eel.",
+      "checks": [
+        "nombre corregido no puede escapar de salida"
+      ],
+      "importance": "No convertir una corrección de nombre en una escritura fuera del destino.",
+      "scope": "Se invoca correct_document y el pipeline con SQLite, folios AES-GCM y PDFs protegidos reales; OCR y visión externos se simulan. No se automatiza la interfaz de corrección.",
+      "workload": null
+    },
+    "test_rf11_integration.py": {
+      "id": "rf11-integration",
+      "requirementId": "RF-11",
+      "title": "Re-evaluación Obligatoria (Correcciones)",
+      "requirement": "Todo documento corregido desde la Bandeja de Pendientes debe pasar nuevamente por el motor de IA y seguridad antes de poder ser enviado.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf11_integration.py",
+      "scenario": "Pendiente cifrado con reglas OCR y visual; correct_document invoca ambos detectores, cifra con VISUAL y solo entonces persiste PROCESSED y retira el original.",
+      "preparation": "Se prepara un pendiente AES-GCM y SQLite reales; se controla OCR, visión, permisos remotos y notificaciones Eel.",
+      "checks": [
+        "correccion relee cifrado y ejecuta ocr vision y seguridad"
+      ],
+      "importance": "Reevaluar OCR y visión y cifrar antes de habilitar el envío.",
+      "scope": "Se invoca correct_document y el pipeline con SQLite, folios AES-GCM y PDFs protegidos reales; OCR y visión externos se simulan. No se automatiza la interfaz de corrección.",
+      "workload": null
+    },
+    "test_rf11_functional.py": {
+      "id": "rf11-functional",
+      "requirementId": "RF-11",
+      "title": "Re-evaluación Obligatoria (Correcciones)",
+      "requirement": "Todo documento corregido desde la Bandeja de Pendientes debe pasar nuevamente por el motor de IA y seguridad antes de poder ser enviado.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf11_functional.py",
+      "scenario": "El detector visual falla durante la corrección; conserva PENDING_REVIEW y los bytes originales cifrados, sin PDF de salida ni despertar de sincronización.",
+      "preparation": "Se prepara un pendiente AES-GCM y SQLite reales; se controla OCR, visión, permisos remotos y notificaciones Eel.",
+      "checks": [
+        "fallo de revaluacion mantiene pendiente y original cifrado"
+      ],
+      "importance": "No habilitar un documento si la reevaluación falla.",
+      "scope": "Se invoca correct_document y el pipeline con SQLite, folios AES-GCM y PDFs protegidos reales; OCR y visión externos se simulan. No se automatiza la interfaz de corrección.",
+      "workload": null
+    },
+    "test_rf11_performance.py": {
+      "id": "rf11-performance",
+      "requirementId": "RF-11",
+      "title": "Re-evaluación Obligatoria (Correcciones)",
+      "requirement": "Todo documento corregido desde la Bandeja de Pendientes debe pasar nuevamente por el motor de IA y seguridad antes de poder ser enviado.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf11_performance.py",
+      "scenario": "Veinte correcciones reales con detectores controlados; veinte llamadas a OCR y visión, y veinte elementos PROCESSED en menos de 15 segundos.",
+      "preparation": "Se prepara un pendiente AES-GCM y SQLite reales; se controla OCR, visión, permisos remotos y notificaciones Eel.",
+      "checks": [
+        "revalua veinte correcciones sin omitir ia"
+      ],
+      "importance": "Comprobar que ninguna corrección del lote omita la reevaluación.",
+      "scope": "Se invoca correct_document y el pipeline con SQLite, folios AES-GCM y PDFs protegidos reales; OCR y visión externos se simulan. No se automatiza la interfaz de corrección.",
+      "workload": {
+        "amount": 20,
+        "unit": "correcciones",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf11_acceptance.py": {
+      "id": "rf11-acceptance",
+      "requirementId": "RF-11",
+      "title": "Re-evaluación Obligatoria (Correcciones)",
+      "requirement": "Todo documento corregido desde la Bandeja de Pendientes debe pasar nuevamente por el motor de IA y seguridad antes de poder ser enviado.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf11_acceptance.py",
+      "scenario": "Operador cuyo acceso al espacio fue revocado; rechaza la corrección antes de OCR/visión y conserva ruta y estado del pendiente.",
+      "preparation": "Se prepara un pendiente AES-GCM y SQLite reales; se controla OCR, visión, permisos remotos y notificaciones Eel.",
+      "checks": [
+        "cuenta sin permiso no corrige ni envia"
+      ],
+      "importance": "Exigir que el operador conserve acceso al espacio del documento.",
+      "scope": "Se invoca correct_document y el pipeline con SQLite, folios AES-GCM y PDFs protegidos reales; OCR y visión externos se simulan. No se automatiza la interfaz de corrección.",
+      "workload": null
+    },
+    "test_rf12_unit.py": {
+      "id": "rf12-unit",
+      "requirementId": "RF-12",
+      "title": "Encolado de Archivos Offline",
+      "requirement": "Si no existe conexión a Internet, los documentos cifrados quedan almacenados en una cola pendiente para su posterior envío.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf12_unit.py",
+      "scenario": "Elemento PENDING; _upload_processed_item lo rechaza sin invocar al cargador.",
+      "preparation": "Se usa una cola SQLite real y un PDF protegido de prueba; la transferencia remota se sustituye por respuestas controladas.",
+      "checks": [
+        "no envia un elemento sin estado procesado"
+      ],
+      "importance": "No enviar elementos que todavía no han sido procesados.",
+      "scope": "Cola SQLite y protección PDF reales; la transferencia de red se simula. La reapertura de base usa otra instancia del servicio sobre el mismo archivo temporal.",
+      "workload": null
+    },
+    "test_rf12_integration.py": {
+      "id": "rf12-integration",
+      "requirementId": "RF-12",
+      "title": "Encolado de Archivos Offline",
+      "requirement": "Si no existe conexión a Internet, los documentos cifrados quedan almacenados en una cola pendiente para su posterior envío.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf12_integration.py",
+      "scenario": "Guarda PDF protegido como PROCESSED y reabre DatabaseManager; conserva ID, ruta y tipo de cifrado sin almacenar la contraseña en la cola.",
+      "preparation": "Se usa una cola SQLite real y un PDF protegido de prueba; la transferencia remota se sustituye por respuestas controladas.",
+      "checks": [
+        "cola sqlite sobrevive reapertura con ruta protegida"
+      ],
+      "importance": "Mantener el pendiente protegido y su identidad entre instancias del servicio.",
+      "scope": "Cola SQLite y protección PDF reales; la transferencia de red se simula. La reapertura de base usa otra instancia del servicio sobre el mismo archivo temporal.",
+      "workload": null
+    },
+    "test_rf12_functional.py": {
+      "id": "rf12-functional",
+      "requirementId": "RF-12",
+      "title": "Encolado de Archivos Offline",
+      "requirement": "Si no existe conexión a Internet, los documentos cifrados quedan almacenados en una cola pendiente para su posterior envío.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf12_functional.py",
+      "scenario": "Procesa un folio cifrado y el cargador responde Sin conexión; conserva PDF protegido en PROCESSED y cuenta cero subidas.",
+      "preparation": "Se usa una cola SQLite real y un PDF protegido de prueba; la transferencia remota se sustituye por respuestas controladas.",
+      "checks": [
+        "sin red procesa y conserva pdf protegido para reintento"
+      ],
+      "importance": "Conservar una copia protegida lista para reintentar al volver la red.",
+      "scope": "Cola SQLite y protección PDF reales; la transferencia de red se simula. La reapertura de base usa otra instancia del servicio sobre el mismo archivo temporal.",
+      "workload": null
+    },
+    "test_rf12_performance.py": {
+      "id": "rf12-performance",
+      "requirementId": "RF-12",
+      "title": "Encolado de Archivos Offline",
+      "requirement": "Si no existe conexión a Internet, los documentos cifrados quedan almacenados en una cola pendiente para su posterior envío.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf12_performance.py",
+      "scenario": "Doscientos elementos offline en SQLite; todos conservan identidad y ruta protegida en menos de 15 segundos.",
+      "preparation": "Se usa una cola SQLite real y un PDF protegido de prueba; la transferencia remota se sustituye por respuestas controladas.",
+      "checks": [
+        "persiste doscientos documentos offline con identidad estable"
+      ],
+      "importance": "Comprobar persistencia y lectura de una cola de tamaño moderado.",
+      "scope": "Cola SQLite y protección PDF reales; la transferencia de red se simula. La reapertura de base usa otra instancia del servicio sobre el mismo archivo temporal.",
+      "workload": {
+        "amount": 200,
+        "unit": "registros de cola",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf12_acceptance.py": {
+      "id": "rf12-acceptance",
+      "requirementId": "RF-12",
+      "title": "Encolado de Archivos Offline",
+      "requirement": "Si no existe conexión a Internet, los documentos cifrados quedan almacenados en una cola pendiente para su posterior envío.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf12_acceptance.py",
+      "scenario": "Fallo de subida con deleteLocalAfterUpload activado; mantiene PROCESSED, error para reintento y bytes íntegros del PDF protegido.",
+      "preparation": "Se usa una cola SQLite real y un PDF protegido de prueba; la transferencia remota se sustituye por respuestas controladas.",
+      "checks": [
+        "subida fallida conserva copia aunque borrado este habilitado"
+      ],
+      "importance": "No borrar la copia local cuando la subida no fue confirmada.",
+      "scope": "Cola SQLite y protección PDF reales; la transferencia de red se simula. La reapertura de base usa otra instancia del servicio sobre el mismo archivo temporal.",
+      "workload": null
+    },
+    "test_rf13_unit.py": {
+      "id": "rf13-unit",
+      "requirementId": "RF-13",
+      "title": "Sincronización Automática (Conexión)",
+      "requirement": "Cuando se recupera la conexión, el sistema inicia automáticamente y en segundo plano el envío de los documentos pendientes.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf13_unit.py",
+      "scenario": "Sin conexión MySQL; el ciclo devuelve cero documentos/logs y no construye un cargador.",
+      "preparation": "Se usa SQLite y un repositorio temporal; los estados de conectividad y la construcción del hilo se controlan sin usar Drive real.",
+      "checks": [
+        "sin conexion no inicia transferencias"
+      ],
+      "importance": "No iniciar transferencias cuando no hay conectividad.",
+      "scope": "El destino de integración es un repositorio local temporal; el ciclo de reconexión y la construcción del hilo se controlan sin lanzar un hilo permanente. No se mide una transferencia a Drive real.",
+      "workload": null
+    },
+    "test_rf13_integration.py": {
+      "id": "rf13-integration",
+      "requirementId": "RF-13",
+      "title": "Sincronización Automática (Conexión)",
+      "requirement": "Cuando se recupera la conexión, el sistema inicia automáticamente y en segundo plano el envío de los documentos pendientes.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf13_integration.py",
+      "scenario": "Recupera conexión con un PDF PROCESSED; el cargador real copia bytes al repositorio LOCAL, marca UPLOADED y no lo reenvía en el siguiente ciclo.",
+      "preparation": "Se usa SQLite y un repositorio temporal; los estados de conectividad y la construcción del hilo se controlan sin usar Drive real.",
+      "checks": [
+        "reconexion copia pdf y confirma cola con cargador real"
+      ],
+      "importance": "Confirmar la transferencia y no reenviar elementos ya subidos.",
+      "scope": "El destino de integración es un repositorio local temporal; el ciclo de reconexión y la construcción del hilo se controlan sin lanzar un hilo permanente. No se mide una transferencia a Drive real.",
+      "workload": null
+    },
+    "test_rf13_functional.py": {
+      "id": "rf13-functional",
+      "requirementId": "RF-13",
+      "title": "Sincronización Automática (Conexión)",
+      "requirement": "Cuando se recupera la conexión, el sistema inicia automáticamente y en segundo plano el envío de los documentos pendientes.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf13_functional.py",
+      "scenario": "El bucle automático observa offline y luego online; inicia el ciclo de sincronización sin intervención de UI.",
+      "preparation": "Se usa SQLite y un repositorio temporal; los estados de conectividad y la construcción del hilo se controlan sin usar Drive real.",
+      "checks": [
+        "bucle automatico detecta reconexion sin intervencion ui"
+      ],
+      "importance": "Detectar la reconexión automáticamente sin intervención de la UI.",
+      "scope": "El destino de integración es un repositorio local temporal; el ciclo de reconexión y la construcción del hilo se controlan sin lanzar un hilo permanente. No se mide una transferencia a Drive real.",
+      "workload": null
+    },
+    "test_rf13_performance.py": {
+      "id": "rf13-performance",
+      "requirementId": "RF-13",
+      "title": "Sincronización Automática (Conexión)",
+      "requirement": "Cuando se recupera la conexión, el sistema inicia automáticamente y en segundo plano el envío de los documentos pendientes.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf13_performance.py",
+      "scenario": "Cien pendientes protegidos y subidas simuladas exitosas; todos terminan UPLOADED en un ciclo menor de 15 segundos.",
+      "preparation": "Se usa SQLite y un repositorio temporal; los estados de conectividad y la construcción del hilo se controlan sin usar Drive real.",
+      "checks": [
+        "sincroniza cien pendientes en un ciclo simulado"
+      ],
+      "importance": "Detectar elementos omitidos o bloqueos al sincronizar un lote.",
+      "scope": "El destino de integración es un repositorio local temporal; el ciclo de reconexión y la construcción del hilo se controlan sin lanzar un hilo permanente. No se mide una transferencia a Drive real.",
+      "workload": {
+        "amount": 100,
+        "unit": "subidas simuladas",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf13_acceptance.py": {
+      "id": "rf13-acceptance",
+      "requirementId": "RF-13",
+      "title": "Sincronización Automática (Conexión)",
+      "requirement": "Cuando se recupera la conexión, el sistema inicia automáticamente y en segundo plano el envío de los documentos pendientes.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf13_acceptance.py",
+      "scenario": "Dos llamadas de inicio crean un único hilo daemon; stop activa los eventos de parada/despertar. Un ciclo simultáneo con lock ocupado no inicia transferencias.",
+      "preparation": "Se usa SQLite y un repositorio temporal; los estados de conectividad y la construcción del hilo se controlan sin usar Drive real.",
+      "checks": [
+        "inicia un solo hilo daemon y despierta al detener",
+        "ciclo concurrente no duplica transferencias"
+      ],
+      "importance": "Evitar hilos o ciclos simultáneos que dupliquen trabajo.",
+      "scope": "El destino de integración es un repositorio local temporal; el ciclo de reconexión y la construcción del hilo se controlan sin lanzar un hilo permanente. No se mide una transferencia a Drive real.",
+      "workload": null
+    },
+    "test_rf15_unit.py": {
+      "id": "rf15-unit",
+      "requirementId": "RF-15",
+      "title": "Compresión PDF Opcional",
+      "requirement": "Los archivos que superen el umbral configurado pueden comprimirse antes de ser enviados a la nube.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf15_unit.py",
+      "scenario": "Archivo de 1 MiB; no comprime al umbral exacto de 1 MiB y sí lo hace con umbral de 0,5 MiB.",
+      "preparation": "Se preparan PDFs reales y configuración de compresión controlada; PyPDF2 comprime y protege realmente.",
+      "checks": [
+        "comprime solo si supera umbral estricto"
+      ],
+      "importance": "Respetar el umbral estricto configurado para comprimir.",
+      "scope": "Se verifica la implementación de escritorio con PyPDF2 y contenido sintético; no se mide la compresión de documentos reales ni la implementación web con Ghostscript.",
+      "workload": null
+    },
+    "test_rf15_integration.py": {
+      "id": "rf15-integration",
+      "requirementId": "RF-15",
+      "title": "Compresión PDF Opcional",
+      "requirement": "Los archivos que superen el umbral configurado pueden comprimirse antes de ser enviados a la nube.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf15_integration.py",
+      "scenario": "PDF real con stream gráfico repetitivo; reduce bytes mediante compresión y conserva su página.",
+      "preparation": "Se preparan PDFs reales y configuración de compresión controlada; PyPDF2 comprime y protege realmente.",
+      "checks": [
+        "comprime stream repetitivo y conserva paginas"
+      ],
+      "importance": "Reducir un PDF sintético sin perder sus páginas.",
+      "scope": "Se verifica la implementación de escritorio con PyPDF2 y contenido sintético; no se mide la compresión de documentos reales ni la implementación web con Ghostscript.",
+      "workload": null
+    },
+    "test_rf15_functional.py": {
+      "id": "rf15-functional",
+      "requirementId": "RF-15",
+      "title": "Compresión PDF Opcional",
+      "requirement": "Los archivos que superen el umbral configurado pueden comprimirse antes de ser enviados a la nube.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf15_functional.py",
+      "scenario": "Compresión habilitada con umbral cero; comprueba orden comprimir → cifrar y salida PDF protegida.",
+      "preparation": "Se preparan PDFs reales y configuración de compresión controlada; PyPDF2 comprime y protege realmente.",
+      "checks": [
+        "compresion habilitada ocurre antes del cifrado obligatorio"
+      ],
+      "importance": "Comprimir antes de aplicar la protección obligatoria.",
+      "scope": "Se verifica la implementación de escritorio con PyPDF2 y contenido sintético; no se mide la compresión de documentos reales ni la implementación web con Ghostscript.",
+      "workload": null
+    },
+    "test_rf15_performance.py": {
+      "id": "rf15-performance",
+      "requirementId": "RF-15",
+      "title": "Compresión PDF Opcional",
+      "requirement": "Los archivos que superen el umbral configurado pueden comprimirse antes de ser enviados a la nube.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf15_performance.py",
+      "scenario": "Veinticinco PDFs de tres páginas; reescribe y conserva todas las páginas en menos de 10 segundos.",
+      "preparation": "Se preparan PDFs reales y configuración de compresión controlada; PyPDF2 comprime y protege realmente.",
+      "checks": [
+        "reescribe veinticinco pdfs multipagina"
+      ],
+      "importance": "Detectar pérdida de páginas o demoras en reescrituras repetidas.",
+      "scope": "Se verifica la implementación de escritorio con PyPDF2 y contenido sintético; no se mide la compresión de documentos reales ni la implementación web con Ghostscript.",
+      "workload": {
+        "amount": 25,
+        "unit": "PDFs de tres páginas",
+        "assertionBudgetSeconds": 10,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf15_acceptance.py": {
+      "id": "rf15-acceptance",
+      "requirementId": "RF-15",
+      "title": "Compresión PDF Opcional",
+      "requirement": "Los archivos que superen el umbral configurado pueden comprimirse antes de ser enviados a la nube.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf15_acceptance.py",
+      "scenario": "Compresión desactivada o fallida; continúa el pipeline, informa compressed=false y protege el PDF con la clave del espacio.",
+      "preparation": "Se preparan PDFs reales y configuración de compresión controlada; PyPDF2 comprime y protege realmente.",
+      "checks": [
+        "compresion desactivada o fallida mantiene cifrado"
+      ],
+      "importance": "No hacer depender el cifrado obligatorio de una compresión opcional.",
+      "scope": "Se verifica la implementación de escritorio con PyPDF2 y contenido sintético; no se mide la compresión de documentos reales ni la implementación web con Ghostscript.",
+      "workload": null
+    },
+    "test_rf16_unit.py": {
+      "id": "rf16-unit",
+      "requirementId": "RF-16",
+      "title": "Logs Cifrados Offline",
+      "requirement": "Las acciones realizadas durante el funcionamiento sin conexión se registran localmente en bitácoras cifradas.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf16_unit.py",
+      "scenario": "JSON con acción, texto privado y usuario José; cifra/descifra sin perder Unicode y rechaza un sobre en texto claro.",
+      "preparation": "Se prepara SQLite real y una clave de prueba AES-GCM; MySQL se deshabilita para mantener el escenario offline.",
+      "checks": [
+        "cifrado autenticado reversible y rechazo de texto claro"
+      ],
+      "importance": "Conservar la información original y exigir sobres cifrados válidos.",
+      "scope": "AES-GCM y SQLite se ejecutan realmente con clave sintética de prueba; MySQL se deshabilita. No se certifica protección del dispositivo o retención forense de registros históricos.",
+      "workload": null
+    },
+    "test_rf16_integration.py": {
+      "id": "rf16-integration",
+      "requirementId": "RF-16",
+      "title": "Logs Cifrados Offline",
+      "requirement": "Las acciones realizadas durante el funcionamiento sin conexión se registran localmente en bitácoras cifradas.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf16_integration.py",
+      "scenario": "Registra auditoría sin conexión; SQLite contiene ENCRYPTED y metadatos nulos, sin detalles sensibles legibles, y el sobre recupera el evento.",
+      "preparation": "Se prepara SQLite real y una clave de prueba AES-GCM; MySQL se deshabilita para mantener el escenario offline.",
+      "checks": [
+        "sqlite persiste sobre sin identidad o detalles legibles"
+      ],
+      "importance": "Verificar que los datos sensibles no se persistan en campos legibles.",
+      "scope": "AES-GCM y SQLite se ejecutan realmente con clave sintética de prueba; MySQL se deshabilita. No se certifica protección del dispositivo o retención forense de registros históricos.",
+      "workload": null
+    },
+    "test_rf16_functional.py": {
+      "id": "rf16-functional",
+      "requirementId": "RF-16",
+      "title": "Logs Cifrados Offline",
+      "requirement": "Las acciones realizadas durante el funcionamiento sin conexión se registran localmente en bitácoras cifradas.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf16_functional.py",
+      "scenario": "Fila histórica legible; _init_sqlite la cifra conservando ID y synced, y una segunda inicialización no vuelve a cifrarla.",
+      "preparation": "Se prepara SQLite real y una clave de prueba AES-GCM; MySQL se deshabilita para mantener el escenario offline.",
+      "checks": [
+        "migra bitacora historica sin perder identidad ni estado"
+      ],
+      "importance": "Migrar registros históricos sin alterar identidad ni recifrarlos.",
+      "scope": "AES-GCM y SQLite se ejecutan realmente con clave sintética de prueba; MySQL se deshabilita. No se certifica protección del dispositivo o retención forense de registros históricos.",
+      "workload": null
+    },
+    "test_rf16_performance.py": {
+      "id": "rf16-performance",
+      "requirementId": "RF-16",
+      "title": "Logs Cifrados Offline",
+      "requirement": "Las acciones realizadas durante el funcionamiento sin conexión se registran localmente en bitácoras cifradas.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf16_performance.py",
+      "scenario": "Doscientas bitácoras offline; persiste y autentica todos sus detalles en menos de 15 segundos.",
+      "preparation": "Se prepara SQLite real y una clave de prueba AES-GCM; MySQL se deshabilita para mantener el escenario offline.",
+      "checks": [
+        "persiste y descifra doscientas bitacoras offline"
+      ],
+      "importance": "Detectar pérdida de eventos o lentitud al guardar bitácoras offline.",
+      "scope": "AES-GCM y SQLite se ejecutan realmente con clave sintética de prueba; MySQL se deshabilita. No se certifica protección del dispositivo o retención forense de registros históricos.",
+      "workload": {
+        "amount": 200,
+        "unit": "bitácoras",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf16_acceptance.py": {
+      "id": "rf16-acceptance",
+      "requirementId": "RF-16",
+      "title": "Logs Cifrados Offline",
+      "requirement": "Las acciones realizadas durante el funcionamiento sin conexión se registran localmente en bitácoras cifradas.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf16_acceptance.py",
+      "scenario": "Manipula bytes del sobre de una bitácora; el descifrado autenticado lo rechaza.",
+      "preparation": "Se prepara SQLite real y una clave de prueba AES-GCM; MySQL se deshabilita para mantener el escenario offline.",
+      "checks": [
+        "rechaza cambio de bytes en bitacora"
+      ],
+      "importance": "Detectar manipulación de la información de auditoría.",
+      "scope": "AES-GCM y SQLite se ejecutan realmente con clave sintética de prueba; MySQL se deshabilita. No se certifica protección del dispositivo o retención forense de registros históricos.",
+      "workload": null
+    },
+    "test_rf17_unit.py": {
+      "id": "rf17-unit",
+      "requirementId": "RF-17",
+      "title": "Sincronización de Logs de Auditoría",
+      "requirement": "Cuando regresa la conectividad, los logs locales acumulados son enviados al servidor SaaS para consolidar la auditoría.",
+      "application": "escritorio",
+      "category": "unit",
+      "categoryLabel": "Unitaria",
+      "file": "test_rf17_unit.py",
+      "scenario": "Sobre cifrado sin todos los campos; rechaza auditoría incompleta. Sin conexión no sincroniza registros.",
+      "preparation": "Se preparan bitácoras cifradas en SQLite real y un doble del servidor MySQL; no se prueba el endpoint HTTP de logs.",
+      "checks": [
+        "sobre incompleto no puede enviarse como auditoria"
+      ],
+      "importance": "No consolidar una bitácora incompleta o sin conectividad.",
+      "scope": "La implementación vigente replica a MySQL directamente; las pruebas ejercitan ese camino con un doble de servidor y SQLite real. No afirman cubrir el endpoint HTTP /api/sync/logs ni un SaaS real.",
+      "workload": null
+    },
+    "test_rf17_integration.py": {
+      "id": "rf17-integration",
+      "requirementId": "RF-17",
+      "title": "Sincronización de Logs de Auditoría",
+      "requirement": "Cuando regresa la conectividad, los logs locales acumulados son enviados al servidor SaaS para consolidar la auditoría.",
+      "application": "escritorio",
+      "category": "integration",
+      "categoryLabel": "Integración",
+      "file": "test_rf17_integration.py",
+      "scenario": "Una bitácora cifrada en SQLite; descifra y envía al doble MySQL el ID y todos los campos originales; marca synced=1 tras confirmación.",
+      "preparation": "Se preparan bitácoras cifradas en SQLite real y un doble del servidor MySQL; no se prueba el endpoint HTTP de logs.",
+      "checks": [
+        "descifra sqlite y envia todos los campos al servidor"
+      ],
+      "importance": "Conservar identidad y campos del evento durante su transferencia.",
+      "scope": "La implementación vigente replica a MySQL directamente; las pruebas ejercitan ese camino con un doble de servidor y SQLite real. No afirman cubrir el endpoint HTTP /api/sync/logs ni un SaaS real.",
+      "workload": null
+    },
+    "test_rf17_functional.py": {
+      "id": "rf17-functional",
+      "requirementId": "RF-17",
+      "title": "Sincronización de Logs de Auditoría",
+      "requirement": "Cuando regresa la conectividad, los logs locales acumulados son enviados al servidor SaaS para consolidar la auditoría.",
+      "application": "escritorio",
+      "category": "functional",
+      "categoryLabel": "Funcional",
+      "file": "test_rf17_functional.py",
+      "scenario": "Reconexión y ciclo _sync_offline_backlog; incluye auditoría acumulada y un ciclo posterior no la duplica.",
+      "preparation": "Se preparan bitácoras cifradas en SQLite real y un doble del servidor MySQL; no se prueba el endpoint HTTP de logs.",
+      "checks": [
+        "reconexion incluye bitacoras en ciclo automatico"
+      ],
+      "importance": "Incluir la auditoría acumulada en la reconexión sin reenviarla.",
+      "scope": "La implementación vigente replica a MySQL directamente; las pruebas ejercitan ese camino con un doble de servidor y SQLite real. No afirman cubrir el endpoint HTTP /api/sync/logs ni un SaaS real.",
+      "workload": null
+    },
+    "test_rf17_performance.py": {
+      "id": "rf17-performance",
+      "requirementId": "RF-17",
+      "title": "Sincronización de Logs de Auditoría",
+      "requirement": "Cuando regresa la conectividad, los logs locales acumulados son enviados al servidor SaaS para consolidar la auditoría.",
+      "application": "escritorio",
+      "category": "performance",
+      "categoryLabel": "Rendimiento/estrés",
+      "file": "test_rf17_performance.py",
+      "scenario": "Doscientas bitácoras; sincroniza todas, comprueba marcas locales y no las reenvía, en menos de 15 segundos.",
+      "preparation": "Se preparan bitácoras cifradas en SQLite real y un doble del servidor MySQL; no se prueba el endpoint HTTP de logs.",
+      "checks": [
+        "sincroniza doscientas bitacoras y no las reenvia"
+      ],
+      "importance": "Detectar registros olvidados o repetidos al sincronizar un lote.",
+      "scope": "La implementación vigente replica a MySQL directamente; las pruebas ejercitan ese camino con un doble de servidor y SQLite real. No afirman cubrir el endpoint HTTP /api/sync/logs ni un SaaS real.",
+      "workload": {
+        "amount": 200,
+        "unit": "bitácoras",
+        "assertionBudgetSeconds": 15,
+        "scope": "Lote sintético local; el límite se verifica dentro del caso y no incluye el arranque del lanzador."
+      }
+    },
+    "test_rf17_acceptance.py": {
+      "id": "rf17-acceptance",
+      "requirementId": "RF-17",
+      "title": "Sincronización de Logs de Auditoría",
+      "requirement": "Cuando regresa la conectividad, los logs locales acumulados son enviados al servidor SaaS para consolidar la auditoría.",
+      "application": "escritorio",
+      "category": "acceptance",
+      "categoryLabel": "Aceptación",
+      "file": "test_rf17_acceptance.py",
+      "scenario": "Fallo remoto conserva sobre y synced=0; reintenta al recuperar conexión. Simula pérdida de confirmación local y verifica SQL idempotente e ID único remoto.",
+      "preparation": "Se preparan bitácoras cifradas en SQLite real y un doble del servidor MySQL; no se prueba el endpoint HTTP de logs.",
+      "checks": [
+        "fallo remoto conserva bitacora y reintento es idempotente"
+      ],
+      "importance": "Conservar pendientes y permitir reintentos idempotentes ante fallos.",
+      "scope": "La implementación vigente replica a MySQL directamente; las pruebas ejercitan ese camino con un doble de servidor y SQLite real. No afirman cubrir el endpoint HTTP /api/sync/logs ni un SaaS real.",
+      "workload": null
+    }
+  }
+}
