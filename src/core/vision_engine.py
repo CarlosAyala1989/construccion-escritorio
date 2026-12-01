@@ -115,7 +115,7 @@ class MotorVision:
             return None
 
         try:
-            from PyPDF2 import PdfReader
+            from pypdf import PdfReader
             # Extrae imágenes del PDF.
             reader = PdfReader(pdf_path)
             if page_num < 0 or page_num >= len(reader.pages):

@@ -1,20 +1,16 @@
-"""
-Crypto Engine — Encriptación AES-256 para PDFs.
-Fase 3: Escudo de Privacidad (Criptografía Jerárquica).
-Usa PyCryptodome para cifrado AES-256-CBC y PyPDF2 para proteger PDFs con contraseña.
-"""
+"""Protección PDF AES-256 y selección jerárquica de la contraseña."""
 
 import logging
 import os
+import secrets
+import tempfile
 
-PDF_READ_ONLY_PERMISSION = 0b0100
+from pypdf import PdfReader, PdfWriter
+from pypdf.constants import UserAccessPermissions
+
+# Bits reservados de ISO 32000 y permiso de impresión de baja resolución.
+PDF_READ_ONLY_PERMISSION = UserAccessPermissions(0xFFFFF0C4)
 FIRST_COLLISION_VERSION = 2
-
-try:
-    from PyPDF2 import PdfReader, PdfWriter
-    HAS_PYPDF2 = True
-except ImportError:
-    HAS_PYPDF2 = False
 
 
 class MotorCifrado:
@@ -22,45 +18,51 @@ class MotorCifrado:
 
     # RF-09/RF-10 — Protege el PDF con la clave jerárquica y devuelve éxito o fallo.
     def cifrar_pdf(self, input_path, output_path, password):
-        """
-        Cifra un PDF con contraseña mediante PyPDF2.
-        Usa cifrado AES-256 cuando está disponible.
-        Devuelve True si la operación se completa correctamente.
-        """
-        if not HAS_PYPDF2:
-            logging.getLogger(__name__).warning("PyPDF2 no está disponible; no se cifró el PDF.")
-            return False
-
+        """Escribe un PDF nuevo con AES-256 R6 sin reemplazar otro archivo."""
         try:
-            if not os.path.isfile(input_path):
-                raise FileNotFoundError(f"No existe el PDF de entrada: {input_path}")
-
-            reader = PdfReader(input_path)
-            writer = PdfWriter()
-
-            for page in reader.pages:
-                writer.add_page(page)
-
-            # Copia los metadatos.
-            if reader.metadata:
-                writer.add_metadata(reader.metadata)
-
-            # Cifra con contraseña (PyPDF2 usa AES-128 de forma predeterminada).
-            writer.encrypt(
-                user_password=password,
-                owner_password=password,
-                permissions_flag=PDF_READ_ONLY_PERMISSION,
-            )
-
-            with open(output_path, "wb") as f:
-                writer.write(f)
-
-            logging.getLogger(__name__).info("PDF cifrado: %s", os.path.basename(output_path))
-            return True
-
-        except Exception:
-            logging.getLogger(__name__).exception("Falló el cifrado del PDF.")
+            clave = password.encode("utf-8", errors="strict")
+        except (AttributeError, UnicodeError):
             return False
+        if not clave or len(clave) > 127 or any(caracter in clave for caracter in (b"\0", b"\r", b"\n")):
+            return False
+
+        temporal = None
+        try:
+            if os.path.lexists(output_path):
+                return False
+            with open(input_path, "rb") as entrada:
+                lector = PdfReader(entrada)
+                if lector.is_encrypted:
+                    return False
+                escritor = PdfWriter(clone_from=lector)
+                escritor.encrypt(
+                    user_password=clave,
+                    owner_password=secrets.token_urlsafe(32),
+                    permissions_flag=PDF_READ_ONLY_PERMISSION,
+                    algorithm="AES-256",
+                )
+                with tempfile.NamedTemporaryFile(
+                    mode="wb", dir=os.path.dirname(os.path.abspath(output_path)),
+                    prefix=".docuzen-pdf-", suffix=".tmp", delete=False,
+                ) as archivo:
+                    temporal = archivo.name
+                    escritor.write(archivo)
+                    archivo.flush()
+                    os.fsync(archivo.fileno())
+
+            # Publica el resultado completo. Un destino que apareció mientras se
+            # cifraba queda intacto, incluso cuando otro proceso eligió el nombre.
+            os.link(temporal, output_path)
+            return True
+        except Exception:
+            logging.getLogger(__name__).warning("No se pudo producir el PDF protegido.")
+            return False
+        finally:
+            if temporal:
+                try:
+                    os.unlink(temporal)
+                except OSError:
+                    logging.getLogger(__name__).warning("No se pudo retirar el temporal PDF protegido.")
 
     def resolver_contrasena(self, workspace, semantic_policy, visual_policy):
         """

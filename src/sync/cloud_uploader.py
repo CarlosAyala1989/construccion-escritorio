@@ -17,10 +17,10 @@ import uuid
 from src.app_paths import CLOUD_OUTPUT_DIR, PROCESSED_DIR, asegurar_directorios_ejecucion
 
 try:
-    from PyPDF2 import PdfReader, PdfWriter
-    HAS_PYPDF2 = True
+    from pypdf import PdfReader, PdfWriter
+    HAS_PYPDF = True
 except ImportError:
-    HAS_PYPDF2 = False
+    HAS_PYPDF = False
 
 try:
     import requests as http_requests
@@ -917,14 +917,15 @@ class CargadorNube:
         Comprime un PDF al volver a escribirlo (compresión básica).
         Devuelve True si la compresión finaliza correctamente.
         """
-        if not HAS_PYPDF2:
+        if not HAS_PYPDF:
             return False
         try:
             reader = PdfReader(input_path)
-            writer = PdfWriter()
-            for page in reader.pages:
+            if reader.is_encrypted:
+                return False
+            writer = PdfWriter(clone_from=reader)
+            for page in writer.pages:
                 page.compress_content_streams()
-                writer.add_page(page)
 
             with open(output_path, "wb") as f:
                 writer.write(f)

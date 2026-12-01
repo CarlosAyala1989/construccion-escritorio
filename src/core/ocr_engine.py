@@ -14,10 +14,10 @@ except ImportError:
     HAS_PYTESSERACT = False
 
 try:
-    from PyPDF2 import PdfReader
-    HAS_PYPDF2 = True
+    from pypdf import PdfReader
+    HAS_PYPDF = True
 except ImportError:
-    HAS_PYPDF2 = False
+    HAS_PYPDF = False
 
 PDF_RENDER_DPI = 200
 FIRST_PDF_PAGE = 1
@@ -57,7 +57,7 @@ class MotorOCR:
             self.last_text = ""
             return ""
 
-        if HAS_PYPDF2:
+        if HAS_PYPDF:
             try:
                 reader = PdfReader(pdf_path)
                 for page in reader.pages:

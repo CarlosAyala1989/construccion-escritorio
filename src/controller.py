@@ -848,8 +848,6 @@ def _procesar_documento_individual(file_path, workspace_id=None, corrected_name=
             encryption_result["password"],
         )
         if not encrypted:
-            if output_path and os.path.exists(output_path):
-                os.remove(output_path)
             return {
                 "success": False,
                 "error": "No se pudo aplicar el cifrado obligatorio al PDF.",
@@ -875,11 +873,6 @@ def _procesar_documento_individual(file_path, workspace_id=None, corrected_name=
         }
     except Exception as error:
         LOGGER.exception("Falló el procesamiento del documento %s.", file_path)
-        if output_path and os.path.exists(output_path):
-            try:
-                os.remove(output_path)
-            except OSError:
-                LOGGER.warning("No se pudo retirar el resultado incompleto %s.", output_path, exc_info=True)
         return {
             "success": False,
             "error": f"No se pudo procesar el documento: {error}",
