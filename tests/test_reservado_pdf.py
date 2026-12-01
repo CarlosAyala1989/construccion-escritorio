@@ -9,7 +9,7 @@ from src.core.ocr_engine import MotorOCR
 
 class PruebasExtraccionPDFHibrido(unittest.TestCase):
     # Combina el texto seleccionable con el OCR visual de la primera página.
-    @patch("src.core.ocr_engine.HAS_PYPDF2", True)
+    @patch("src.core.ocr_engine.HAS_PYPDF", True)
     @patch("src.core.ocr_engine.PdfReader")
     def test_combina_texto_seleccionable_con_ocr_visual_primera_pagina(self, reader):
         page = Mock()
@@ -28,7 +28,7 @@ class PruebasExtraccionPDFHibrido(unittest.TestCase):
         ocr.assert_called_once_with("hybrid.pdf", first_page=1, last_page=1)
 
     # Aplica OCR a todas las páginas cuando el PDF no contiene texto incrustado.
-    @patch("src.core.ocr_engine.HAS_PYPDF2", True)
+    @patch("src.core.ocr_engine.HAS_PYPDF", True)
     @patch("src.core.ocr_engine.PdfReader")
     def test_mantiene_ocr_documento_completo_para_pdf_escaneado(self, reader):
         page = Mock()
