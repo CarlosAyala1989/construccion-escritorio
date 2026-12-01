@@ -35,6 +35,9 @@ class MotorCifrado:
                 if lector.is_encrypted:
                     return False
                 escritor = PdfWriter(clone_from=lector)
+                # R6 está definido en PDF 2.0. pypdf conserva la cabecera
+                # del original al clonar, incluso cuando el origen es 1.3.
+                escritor.pdf_header = "%PDF-2.0"
                 escritor.encrypt(
                     user_password=clave,
                     owner_password=secrets.token_urlsafe(32),

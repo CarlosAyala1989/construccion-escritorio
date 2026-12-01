@@ -21,6 +21,7 @@ def test_pdf_aes256_r6_conserva_paginas_y_metadatos(tmp_path):
     assert MotorCifrado().cifrar_pdf(entrada, salida, clave)
 
     lector = PdfReader(salida)
+    assert lector.pdf_header == "%PDF-2.0"
     cifrado = lector.trailer["/Encrypt"]
     assert (cifrado["/V"], cifrado["/R"], cifrado["/Length"]) == (5, 6, 256)
     assert cifrado["/CF"]["/StdCF"]["/CFM"] == "/AESV3"
