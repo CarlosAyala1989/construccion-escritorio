@@ -51,7 +51,7 @@ class MotorVision:
                         logging.getLogger(__name__).debug("Plantilla visual cargada: %s", target)
                     break
 
-    def verificar_politicas_visuales(self, image_path, policies=None):
+    def verificar_politicas_visuales(self, ruta_imagen, policies=None):
         """
         Comprueba si una imagen o página PDF coincide con las plantillas cargadas.
         Devuelve la política coincidente de mayor prioridad o None.
@@ -64,7 +64,7 @@ class MotorVision:
 
         # Carga la imagen objetivo.
         try:
-            target_img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+            target_img = cv2.imread(ruta_imagen, cv2.IMREAD_GRAYSCALE)
             if target_img is None:
                 return None
         except cv2.error:

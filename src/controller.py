@@ -892,7 +892,7 @@ def _procesar_documento_individual(file_path, workspace_id=None, corrected_name=
 
 
 # RF-06 — Convierte imágenes a PDF temporal para continuar el procesamiento OCR.
-def _convertir_imagen_pdf_temporal(image_path):
+def _convertir_imagen_pdf_temporal(ruta_imagen):
     """Convierte una imagen importada a PDF antes del cifrado obligatorio del documento."""
     from PIL import Image
 
@@ -904,7 +904,7 @@ def _convertir_imagen_pdf_temporal(image_path):
         output_path = pdf_file.name
 
     try:
-        with Image.open(image_path) as source_image:
+        with Image.open(ruta_imagen) as source_image:
             source_image.convert("RGB").save(output_path, "PDF")
         return output_path
     except Exception:
@@ -915,9 +915,9 @@ def _convertir_imagen_pdf_temporal(image_path):
         raise
 
 
-def _normalizar_nombre_pdf_corregido(new_name):
+def _normalizar_nombre_pdf_corregido(nombre_nuevo):
     """Acepta solo un nombre base de PDF seguro desde la interfaz de corrección manual."""
-    candidate = str(new_name or "").strip()
+    candidate = str(nombre_nuevo or "").strip()
     if not candidate or candidate != os.path.basename(candidate):
         return None
     if any(character in candidate for character in '<>:"/\\|?*'):
@@ -936,7 +936,7 @@ def _procesar_todos_pendientes():
     google_creds = db.obtener_credenciales_google()
     # Combina las credenciales de Google con la configuración del cargador.
     merged_config = {**config, **google_creds}
-    active_uploader = CargadorNube(merged_config)
+    cargador_activo = CargadorNube(merged_config)
 
     pending = db.get_queue_items(status="PENDING")
     processed = 0
@@ -970,7 +970,7 @@ def _procesar_todos_pendientes():
                 )
                 processed_item = db.obtener_elemento_cola(item["id"])
                 with _sync_lock:
-                    upload_result = _subir_elemento_procesado(processed_item, active_uploader, config)
+                    upload_result = _subir_elemento_procesado(processed_item, cargador_activo, config)
 
                 if upload_result.get("success"):
                     uploaded += 1
@@ -1047,7 +1047,7 @@ def _procesar_todos_pendientes():
 
 
 # RF-12/RF-13 — Reintenta la subida desde la copia protegida y conserva errores para reintento.
-def _subir_elemento_procesado(item, active_uploader, config):
+def _subir_elemento_procesado(item, cargador_activo, config):
     """Sube un elemento ya protegido de la cola sin volver a procesar datos sin cifrar."""
     if not item or item.get("status") != "PROCESSED":
         return {"success": False, "error": "Elemento de cola no disponible.", "provider": "NONE"}
@@ -1069,7 +1069,7 @@ def _subir_elemento_procesado(item, active_uploader, config):
         )
         return {"success": False, "error": "Espacio de trabajo no encontrado.", "provider": "NONE"}
 
-    upload_result = active_uploader.upload(
+    upload_result = cargador_activo.upload(
         protected_path,
         workspace.get("cloudPath", ""),
         item.get("workspace_name") or workspace.get("name") or "default",
@@ -1106,7 +1106,7 @@ def _sincronizar_acumulado_sin_conexion(workspace_id=None):
     try:
         config = db.get_config()
         merged_config = {**config, **db.obtener_credenciales_google()}
-        active_uploader = CargadorNube(merged_config)
+        cargador_activo = CargadorNube(merged_config)
         uploaded = 0
 
         pending_items = db.get_queue_items(status="PROCESSED")
@@ -1117,7 +1117,7 @@ def _sincronizar_acumulado_sin_conexion(workspace_id=None):
             ]
 
         for item in pending_items:
-            result = _subir_elemento_procesado(item, active_uploader, config)
+            result = _subir_elemento_procesado(item, cargador_activo, config)
             if not result.get("success"):
                 continue
 

@@ -91,17 +91,17 @@ class MotorOCR:
         return self.last_text
 
     # RF-06 — Valida ruta y disponibilidad OCR antes de iniciar el reconocimiento.
-    def extraer_texto_imagen(self, image_path):
+    def extraer_texto_imagen(self, ruta_imagen):
         """Extrae texto de una imagen mediante Tesseract OCR."""
-        if not image_path or not os.path.isfile(image_path):
+        if not ruta_imagen or not os.path.isfile(ruta_imagen):
             return ""
         if not HAS_PYTESSERACT and not self.tesseract_cmd:
             return ""
 
         try:
-            text = self._aplicar_ocr_imagen(image_path)
+            text = self._aplicar_ocr_imagen(ruta_imagen)
             self.last_structured_text = self._aplicar_ocr_imagen(
-                image_path,
+                ruta_imagen,
                 page_segmentation_mode=DOCUMENT_OCR_PAGE_SEGMENTATION_MODE,
             ).strip()
             self.last_text = text.strip()
@@ -143,10 +143,10 @@ class MotorOCR:
 
             chunks = []
             structured_chunks = []
-            for image_path in page_images:
-                page_text = self._aplicar_ocr_imagen(image_path).strip()
+            for ruta_imagen in page_images:
+                page_text = self._aplicar_ocr_imagen(ruta_imagen).strip()
                 structured_text = self._aplicar_ocr_imagen(
-                    image_path,
+                    ruta_imagen,
                     page_segmentation_mode=DOCUMENT_OCR_PAGE_SEGMENTATION_MODE,
                 ).strip()
                 if page_text:
@@ -154,7 +154,7 @@ class MotorOCR:
                 if structured_text:
                     structured_chunks.append(structured_text)
 
-                watermark_text = self._aplicar_ocr_marca_agua(image_path).strip()
+                watermark_text = self._aplicar_ocr_marca_agua(ruta_imagen).strip()
                 if (
                     watermark_text
                     and watermark_text.casefold() not in page_text.casefold()
@@ -165,18 +165,18 @@ class MotorOCR:
             return "\n".join(chunks)
 
     # RF-06 — Reutiliza el idioma y el ejecutable definidos por esta instancia.
-    def _aplicar_ocr_imagen(self, image_path, page_segmentation_mode=None):
+    def _aplicar_ocr_imagen(self, ruta_imagen, page_segmentation_mode=None):
         """Aplica OCR a una imagen renderizada mediante Python o la CLI de Tesseract."""
         config = ""
         if page_segmentation_mode is not None:
             config = f"--psm {page_segmentation_mode}"
 
         if HAS_PYTESSERACT:
-            img = Image.open(image_path)
+            img = Image.open(ruta_imagen)
             return pytesseract.image_to_string(img, lang=self.language, config=config)
 
         if self.tesseract_cmd:
-            command = [self.tesseract_cmd, image_path, "stdout", "-l", self.language]
+            command = [self.tesseract_cmd, ruta_imagen, "stdout", "-l", self.language]
             if page_segmentation_mode is not None:
                 command.extend(["--psm", str(page_segmentation_mode)])
             result = subprocess.run(
@@ -191,13 +191,13 @@ class MotorOCR:
         return ""
 
     # RF-06 — Nombra umbrales de imagen y registra fallos sin imprimirlos.
-    def _aplicar_ocr_marca_agua(self, image_path):
+    def _aplicar_ocr_marca_agua(self, ruta_imagen):
         """Extrae texto diagonal grande que el OCR normal podría omitir."""
         if not HAS_PYTESSERACT and not self.tesseract_cmd:
             return ""
 
         try:
-            with Image.open(image_path) as source:
+            with Image.open(ruta_imagen) as source:
                 rgb = source.convert("RGB")
                 gray = rgb.convert("L")
                 histogram = gray.histogram()
@@ -256,7 +256,7 @@ class MotorOCR:
                         fill=GRAYSCALE_MAX_VALUE,
                     )
                     candidate_path = (
-                        f"{image_path}.watermark-{mask_index}-{angle}.png"
+                        f"{ruta_imagen}.watermark-{mask_index}-{angle}.png"
                     )
                     try:
                         candidate.save(candidate_path)
